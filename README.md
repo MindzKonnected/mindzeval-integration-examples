@@ -22,3 +22,7 @@ More examples will be added here.
 - Each example's `requirements.txt` installs [`mindzeval`](https://pypi.org/project/mindzeval/) (`>=0.1.1,<0.2`) from PyPI alongside the framework packages.
 - The examples call a hosted model, so you need an API key for it. Never commit a key. `.env` is already in `.gitignore`.
 - The example databases are small and made up. No real data is involved.
+
+## License
+
+This repository is licensed under the [Apache License 2.0](LICENSE).
