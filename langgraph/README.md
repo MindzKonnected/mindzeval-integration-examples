@@ -85,5 +85,5 @@ Open the HTML report in `mindzeval-results/` to see every turn, the SQL, and why
 
 ## Notes
 
-- MindzEval is not on PyPI yet, which is why `requirements.txt` installs it from GitHub.
+- Installs `mindzeval>=0.1.1,<0.2` from PyPI via `requirements.txt`.
 - Never commit your API key. `.env` and the generated files are already in `.gitignore`.

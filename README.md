@@ -19,6 +19,6 @@ More examples will be added here.
 ## Before you start
 
 - Python 3.11 or newer.
-- Each example's `requirements.txt` installs [`mindzeval`](https://pypi.org/project/mindzeval/) (`0.1.0`, pinned to `>=0.1.0,<0.2`) from PyPI alongside the framework packages.
+- Each example's `requirements.txt` installs [`mindzeval`](https://pypi.org/project/mindzeval/) (`>=0.1.1,<0.2`) from PyPI alongside the framework packages.
 - The examples call a hosted model, so you need an API key for it. Never commit a key. `.env` is already in `.gitignore`.
 - The example databases are small and made up. No real data is involved.
