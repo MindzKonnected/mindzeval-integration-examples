@@ -71,7 +71,7 @@ Open the HTML report in `mindzeval-results/` to see every turn, the SQL, and why
 - **Check the setup without calling the model:** `mindzeval lint` checks the config and cases. `mindzeval validate` runs each reference query against the database.
 - **See what would run:** `mindzeval run --list`
 - **Run one case:** `mindzeval run --case scifi_from_spain`
-- **Add AI-as-a-Judge (`mindzeval >= 0.2.0`):** checks answer faithfulness against SQL/rows and diagnoses SQL failures with any provider dynamically:
+- **Add AI-as-a-Judge (`mindzeval >= 0.2.0`):** add `judge: judge.yaml` to `mindzeval.yaml` to run the judge automatically on `mindzeval run`, or pass `--judge judge.yaml` and switch providers dynamically:
   - OpenAI: `mindzeval run --judge judge.yaml`
   - Google Gemini: `mindzeval run --judge judge.yaml --judge-provider google --judge-model gemini-2.5-flash`
   - Perplexity: `mindzeval run --judge judge.yaml --judge-provider perplexity --judge-model sonar-pro`

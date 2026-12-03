@@ -19,7 +19,7 @@ Each example is a self-contained folder with its own README and `requirements.tx
 ## Before you start
 
 - Python 3.11 or newer.
-- Each example's `requirements.txt` installs [`mindzeval`](https://pypi.org/project/mindzeval/) (`>=0.1.1,<0.3`) from PyPI alongside the framework packages.
+- Each example's `requirements.txt` installs [`mindzeval`](https://pypi.org/project/mindzeval/) from PyPI alongside the framework packages (`>=0.2.0,<0.3` for examples with `judge:` enabled in `mindzeval.yaml`).
 - The examples call a hosted model, so you need an API key for it. Save it once in `.env` or `.env.mindzeval` (auto-loaded in MindzEval `0.2.0+`, and `.env` / `.env.*` / `env.mindzeval` are in `.gitignore`) or export it in your shell. Never commit a key.
 - The example databases are small and made up. No real data is involved.
 
