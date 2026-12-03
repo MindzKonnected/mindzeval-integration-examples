@@ -7,8 +7,8 @@ Each example is a self-contained folder with its own README and `requirements.tx
 | Example | Framework | What it shows |
 |---|---|---|
 | [`langgraph/`](langgraph/) | LangGraph | A films SQL agent scored on single questions, a follow-up conversation, clarifying questions, refusals and a display limit |
-
-More examples will be added here.
+| [`llamaindex/`](llamaindex/) | LlamaIndex | The same films SQL agent built with LlamaIndex Workflows and scored with MindzEval |
+| [`crewai/`](crewai/) | CrewAI | The same films SQL agent built as a CrewAI crew with structured output and scored with MindzEval |
 
 ## How every example works
 
@@ -19,8 +19,8 @@ More examples will be added here.
 ## Before you start
 
 - Python 3.11 or newer.
-- Each example's `requirements.txt` installs [`mindzeval`](https://pypi.org/project/mindzeval/) (`>=0.1.1,<0.2`) from PyPI alongside the framework packages.
-- The examples call a hosted model, so you need an API key for it. Never commit a key. `.env` is already in `.gitignore`.
+- Each example's `requirements.txt` installs [`mindzeval`](https://pypi.org/project/mindzeval/) (`>=0.1.1,<0.3`) from PyPI alongside the framework packages.
+- The examples call a hosted model, so you need an API key for it. Save it once in `.env` or `.env.mindzeval` (auto-loaded in MindzEval `0.2.0+`, and `.env` / `.env.*` / `env.mindzeval` are in `.gitignore`) or export it in your shell. Never commit a key.
 - The example databases are small and made up. No real data is involved.
 
 ## License

@@ -41,6 +41,8 @@ mindzeval run
 
 `setup_db.py` creates `films.db` with 200 made-up films, so no real data is involved.
 
+*(Tip: with MindzEval `0.2.0+`, you can also save your provider key once in `.env` or `.env.mindzeval`—for example `OPENAI_API_KEY=...`, `GEMINI_API_KEY=...`, or `PERPLEXITY_API_KEY=...`—instead of running `export` each session.)*
+
 ## What you should see
 
 Results vary a little between runs because the model's wording changes. Typically:
@@ -61,6 +63,7 @@ Open the HTML report in `mindzeval-results/` to see every turn, the SQL, and why
 | `eval_adapter.py` | The only MindzEval-specific code. Turns a question and history into graph input, and the graph state into a result record |
 | `mindzeval.yaml` | Points MindzEval at the adapter and the database, and sets pass thresholds |
 | `cases/films.yaml` | The test cases: single turn, multi-turn, clarify, decline, and a negative control |
+| `judge.yaml` | Optional AI-as-a-Judge config (`faithfulness` + `sql_adjudicator`, MindzEval `>= 0.2.0`) |
 | `setup_db.py` | Builds the sample database |
 
 ## Try changing things
@@ -68,6 +71,10 @@ Open the HTML report in `mindzeval-results/` to see every turn, the SQL, and why
 - **Check the setup without calling the model:** `mindzeval lint` checks the config and cases. `mindzeval validate` runs each reference query against the database.
 - **See what would run:** `mindzeval run --list`
 - **Run one case:** `mindzeval run --case scifi_from_spain`
+- **Add AI-as-a-Judge (`mindzeval >= 0.2.0`):** checks answer faithfulness against SQL/rows and diagnoses SQL failures with any provider dynamically:
+  - OpenAI: `mindzeval run --judge judge.yaml`
+  - Google Gemini: `mindzeval run --judge judge.yaml --judge-provider google --judge-model gemini-2.5-flash`
+  - Perplexity: `mindzeval run --judge judge.yaml --judge-provider perplexity --judge-model sonar-pro`
 - **Compare models:** add this to `mindzeval.yaml`, then run again. Every combination runs and the report compares them.
 
   ```yaml
@@ -85,5 +92,5 @@ Open the HTML report in `mindzeval-results/` to see every turn, the SQL, and why
 
 ## Notes
 
-- Installs `mindzeval>=0.1.1,<0.2` from PyPI via `requirements.txt`.
-- Never commit your API key. `.env` and the generated files are already in `.gitignore`.
+- Installs `mindzeval>=0.1.1,<0.3` from PyPI via `requirements.txt`.
+- Never commit your API key. `.env`, `.env.*`, `env.mindzeval`, and generated files are already in `.gitignore`.

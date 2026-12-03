@@ -1,0 +1,14 @@
+# Optional AI-as-a-Judge configuration (MindzEval >= 0.2.0).
+# Uses OpenAI by default, or switch providers dynamically from CLI without editing this file:
+#   OpenAI:      mindzeval run --judge judge.yaml
+#   Gemini:      mindzeval run --judge judge.yaml --judge-provider google --judge-model gemini-2.5-flash
+#   Perplexity:  mindzeval run --judge judge.yaml --judge-provider perplexity --judge-model sonar-pro
+# Set OPENAI_API_KEY / GEMINI_API_KEY / PERPLEXITY_API_KEY in .env, .env.mindzeval, or your shell.
+
+provider: openai
+model: gpt-4o-mini
+temperature: 0.0
+
+metrics:
+  - faithfulness      # checks that prose claims match SQL and returned rows (gating)
+  - sql_adjudicator   # classifies why any SQL mismatch failed (diagnostic)

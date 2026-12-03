@@ -1,4 +1,4 @@
-mindzeval>=0.1.1,<0.2
+mindzeval>=0.1.1,<0.3
 
 langgraph>=1.2,<2
 langchain-core>=1.0,<2
