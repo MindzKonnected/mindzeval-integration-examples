@@ -1,0 +1,20 @@
+project: langchain-films-agent
+
+agent:
+  type: python
+  target: agent:answer
+  concurrency: 4
+
+database:
+  url: sqlite:///films.db
+
+datasets:
+  - dataset.yaml
+
+output:
+  dir: mindzeval-results
+  formats: [csv, json, html]
+
+thresholds:
+  uncapped_accuracy: 0.9
+  behavior_accuracy: 0.9

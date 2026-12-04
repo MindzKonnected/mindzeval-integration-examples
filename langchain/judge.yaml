@@ -1,0 +1,13 @@
+# Optional AI-as-a-Judge configuration (MindzEval >= 0.2.0).
+# Run with: mindzeval run --judge judge.yaml
+# Switch providers dynamically:
+#   mindzeval run --judge judge.yaml --judge-provider google --judge-model gemini-2.5-flash
+#   mindzeval run --judge judge.yaml --judge-provider perplexity --judge-model sonar-pro
+
+provider: openai
+model: gpt-4o-mini
+temperature: 0.0
+
+metrics:
+  - faithfulness
+  - sql_adjudicator

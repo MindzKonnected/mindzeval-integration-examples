@@ -2,7 +2,7 @@ project: films-agent
 
 agent:
   type: python
-  target: eval_adapter:answer       # module:function, relative to this file
+  target: agent:answer              # built via mindzeval.llamaindex_adapter
   concurrency: 4
 
 database:
@@ -10,7 +10,7 @@ database:
 
 judge: judge.yaml
 datasets:
-  - cases/*.yaml
+  - dataset.yaml
 
 output:
   dir: mindzeval-results

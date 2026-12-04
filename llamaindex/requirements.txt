@@ -1,4 +1,4 @@
-mindzeval>=0.2.0,<0.3
+mindzeval>=0.2.1,<0.3
 
 llama-index-core>=0.12,<1
 llama-index-llms-openai>=0.3,<1

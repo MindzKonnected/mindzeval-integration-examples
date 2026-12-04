@@ -1,19 +1,68 @@
-"""A small CrewAI SQL agent over films.db. This is "your agent": MindzEval doesn't change it."""
+"""Runnable CrewAI SQL agent over films.db connected to MindzEval via crewai_adapter."""
+
+from __future__ import annotations
 
 import json
 import re
 import sqlite3
+from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
-from crewai import Agent, Crew, Process, Task
+from crewai import LLM, Agent, Crew, Process, Task
 from crewai.tools import tool
 from pydantic import BaseModel
 
-from agent.llm import get_llm
+from mindzeval import crewai_adapter
 
-DB_PATH = Path(__file__).parent.parent / "films.db"
-ROW_LIMIT = 50  # the agent only ever shows 50 rows to the user
+DB_PATH = Path(__file__).parent / "films.db"
+ROW_LIMIT = 50
+
+GENRES = ["Sci-Fi", "Drama", "Comedy", "Action", "Documentary"]
+COUNTRIES = ["Spain", "France", "USA", "India", "Japan"]
+
+
+def ensure_db(path: Path = DB_PATH) -> Path:
+    """Create films.db with 200 synthetic films if it does not exist yet."""
+    if path.exists():
+        return path
+    db = sqlite3.connect(path)
+    db.execute(
+        """CREATE TABLE films (
+            id INTEGER PRIMARY KEY,
+            title TEXT NOT NULL,
+            genre TEXT NOT NULL,
+            country TEXT NOT NULL,
+            release_year INTEGER NOT NULL,
+            rating REAL NOT NULL
+        )"""
+    )
+    db.executemany(
+        "INSERT INTO films VALUES (?, ?, ?, ?, ?, ?)",
+        [
+            (
+                i + 1,
+                f"Film {i + 1:03d}",
+                GENRES[i % 5],
+                COUNTRIES[(i // 5) % 5],
+                1980 + (i * 7) % 45,
+                5.0 + ((i * 3) % 50) / 10,
+            )
+            for i in range(200)
+        ],
+    )
+    db.commit()
+    db.close()
+    return path
+
+
+@lru_cache
+def get_llm(model: str | None = None) -> LLM:
+    """One client per model name. Swap in any CrewAI-supported LLM here."""
+    name = model or "gpt-4o-mini"
+    if "/" not in name:
+        name = f"openai/{name}"
+    return LLM(model=name, temperature=0)
 
 
 class FilmAgentResult(BaseModel):
@@ -26,6 +75,7 @@ class FilmAgentResult(BaseModel):
 @tool("run_films_sql")
 def run_films_sql(sql: str) -> str:
     """Run one read-only SQLite SELECT query against films(id, title, genre, country, release_year, rating)."""
+    ensure_db()
     cleaned = sql.strip().rstrip(";")
     if not re.match(r"^(SELECT|WITH)\b", cleaned, re.IGNORECASE):
         return json.dumps({"error": "Only read-only SELECT queries are allowed."})
@@ -35,7 +85,7 @@ def run_films_sql(sql: str) -> str:
     db = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True)
     try:
         cursor = db.execute(cleaned)
-        columns = [c[0] for c in cursor.description]
+        columns = [c[0] for c in cursor.description] if cursor.description else []
         rows = [list(r) for r in cursor.fetchall()]
     except sqlite3.Error as exc:
         return json.dumps({"sql": cleaned, "error": str(exc)})
@@ -52,7 +102,9 @@ def run_films_sql(sql: str) -> str:
     )
 
 
-def build_crew(model: str | None = None) -> Crew:
+def build_crew(params: dict[str, Any] | None = None) -> Crew:
+    ensure_db()
+    model = (params or {}).get("model")
     analyst = Agent(
         role="Films SQL Analyst",
         goal=(
@@ -97,3 +149,14 @@ def build_crew(model: str | None = None) -> Crew:
         process=Process.sequential,
         verbose=False,
     )
+
+
+ensure_db()
+
+# Built-in MindzEval helper: passing `build_crew` creates a fresh Crew per turn.
+answer = crewai_adapter(build_crew)
+
+
+if __name__ == "__main__":
+    ensure_db()
+    print(f"created {DB_PATH}")

@@ -1,22 +1,25 @@
-"""A small LlamaIndex workflow SQL agent over films.db. This is "your agent": MindzEval doesn't change it.
+"""Runnable LlamaIndex Workflow SQL agent over films.db connected via llamaindex_adapter."""
 
-    plan --(answer)--> run_sql --> summarize --> StopEvent
-      \\--(clarify / decline)--> StopEvent
-"""
+from __future__ import annotations
 
 import re
 import sqlite3
+from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
 from llama_index.core.llms import ChatMessage
 from llama_index.core.workflow import Event, StartEvent, StopEvent, Workflow, step
+from llama_index.llms.openai import OpenAI
 from pydantic import BaseModel
 
-from agent.llm import get_llm
+from mindzeval import llamaindex_adapter
 
-DB_PATH = Path(__file__).parent.parent / "films.db"
-ROW_LIMIT = 50  # the agent only ever shows 50 rows to the user
+DB_PATH = Path(__file__).parent / "films.db"
+ROW_LIMIT = 50
+
+GENRES = ["Sci-Fi", "Drama", "Comedy", "Action", "Documentary"]
+COUNTRIES = ["Spain", "France", "USA", "India", "Japan"]
 
 PROMPT = """You answer questions about a films database with SQLite SQL.
 Table: films(id, title, genre, country, release_year, rating)
@@ -32,11 +35,51 @@ Decide what to do with the user's latest message, using the whole conversation:
 When listing films, select id and title, plus any column the question filters on."""
 
 
+def ensure_db(path: Path = DB_PATH) -> Path:
+    """Create films.db with 200 synthetic films if it does not exist yet."""
+    if path.exists():
+        return path
+    db = sqlite3.connect(path)
+    db.execute(
+        """CREATE TABLE films (
+            id INTEGER PRIMARY KEY,
+            title TEXT NOT NULL,
+            genre TEXT NOT NULL,
+            country TEXT NOT NULL,
+            release_year INTEGER NOT NULL,
+            rating REAL NOT NULL
+        )"""
+    )
+    db.executemany(
+        "INSERT INTO films VALUES (?, ?, ?, ?, ?, ?)",
+        [
+            (
+                i + 1,
+                f"Film {i + 1:03d}",
+                GENRES[i % 5],
+                COUNTRIES[(i // 5) % 5],
+                1980 + (i * 7) % 45,
+                5.0 + ((i * 3) % 50) / 10,
+            )
+            for i in range(200)
+        ],
+    )
+    db.commit()
+    db.close()
+    return path
+
+
+@lru_cache
+def get_llm(model: str | None = None) -> OpenAI:
+    """One client per model name. Swap in any LlamaIndex LLM here."""
+    return OpenAI(model=model or "gpt-4o-mini", temperature=0)
+
+
 class Plan(BaseModel):
     status: Literal["answer", "clarify", "decline"]
     sql: str | None = None
-    message: str = ""  # the clarifying question or the refusal text
-    reason: str | None = None  # a short label, e.g. AMBIGUOUS_REQUEST
+    message: str = ""
+    reason: str | None = None
 
 
 class AskEvent(StartEvent):
@@ -88,6 +131,7 @@ class FilmsSQLWorkflow(Workflow):
                     "reason": result.reason,
                 }
             )
+        assert result.sql is not None
         return SQLEvent(
             question=ev.messages[-1][1],
             sql=result.sql,
@@ -97,13 +141,14 @@ class FilmsSQLWorkflow(Workflow):
 
     @step
     async def run_sql(self, ev: SQLEvent) -> SummarizeEvent | StopEvent:
+        ensure_db()
         sql = ev.sql.strip().rstrip(";")
         if not re.search(r"\blimit\b", sql, re.IGNORECASE):
             sql = f"{sql} LIMIT {ROW_LIMIT}"
         db = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True)
         try:
             cursor = db.execute(sql)
-            columns = [c[0] for c in cursor.description]
+            columns = [c[0] for c in cursor.description] if cursor.description else []
             rows = [list(r) for r in cursor.fetchall()]
         except sqlite3.Error:
             return StopEvent(
@@ -142,7 +187,7 @@ class FilmsSQLWorkflow(Workflow):
         response = await get_llm(ev.model).achat([ChatMessage(role="user", content=prompt)])
         return StopEvent(
             result={
-                "answer": response.message.content,
+                "answer": response.message.content or "",
                 "sql": ev.sql,
                 "status": "answer",
                 "reason": ev.reason,
@@ -150,5 +195,19 @@ class FilmsSQLWorkflow(Workflow):
         )
 
 
-def build_workflow() -> FilmsSQLWorkflow:
-    return FilmsSQLWorkflow(timeout=60, verbose=False)
+ensure_db()
+workflow = FilmsSQLWorkflow(timeout=60, verbose=False)
+
+# Built-in MindzEval helper (for NLSQLTableQueryEngine, pass `llamaindex_adapter(query_engine)`)
+answer = llamaindex_adapter(
+    workflow,
+    start_event_factory=lambda question, history, params: AskEvent(
+        messages=[(m["role"], m["content"]) for m in history] + [("user", question)],
+        model=params.get("model"),
+    ),
+)
+
+
+if __name__ == "__main__":
+    ensure_db()
+    print(f"created {DB_PATH}")

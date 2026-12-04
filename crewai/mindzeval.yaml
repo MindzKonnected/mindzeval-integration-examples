@@ -2,14 +2,14 @@ project: films-agent
 
 agent:
   type: python
-  target: eval_adapter:answer       # module:function, relative to this file
+  target: agent:answer              # built via mindzeval.crewai_adapter
   concurrency: 4
 
 database:
   url: sqlite:///films.db           # for Postgres use a read-only login: postgresql://reader:${DB_PASSWORD}@host/db
 
 datasets:
-  - cases/*.yaml
+  - dataset.yaml
 
 output:
   dir: mindzeval-results

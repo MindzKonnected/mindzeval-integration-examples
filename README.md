@@ -1,27 +1,28 @@
 # MindzEval integration examples
 
-Runnable examples that show how to connect a SQL agent built with a given framework to [MindzEval](https://github.com/MindzKonnected/mindzeval), so you can see a real score on a real agent.
+Runnable examples showing how to connect SQL agents built with popular frameworks to [MindzEval](https://github.com/MindzKonnected/mindzeval) using MindzEval's zero-dependency integration helpers (`mindzeval.integrations`).
 
-Each example is a self-contained folder with its own README and `requirements.txt`. Pick the one that matches your framework, open its folder, and follow its README.
+Each example is a self-contained folder with its own `agent.py`, `mindzeval.yaml`, `dataset.yaml`, `requirements.txt`, and `README.md`.
 
-| Example | Framework | What it shows |
+| Example | Framework | Helper used |
 |---|---|---|
-| [`langgraph/`](langgraph/) | LangGraph | A films SQL agent scored on single questions, a follow-up conversation, clarifying questions, refusals and a display limit |
-| [`llamaindex/`](llamaindex/) | LlamaIndex | The same films SQL agent built with LlamaIndex Workflows and scored with MindzEval |
-| [`crewai/`](crewai/) | CrewAI | The same films SQL agent built as a CrewAI crew with structured output and scored with MindzEval |
+| [`langchain/`](langchain/) | LangChain | `mindzeval.langchain_sql_adapter` over `create_sql_agent` |
+| [`langgraph/`](langgraph/) | LangGraph | `mindzeval.langgraph_adapter` over `StateGraph` |
+| [`llamaindex/`](llamaindex/) | LlamaIndex | `mindzeval.llamaindex_adapter` over `Workflow` / `NLSQLTableQueryEngine` |
+| [`crewai/`](crewai/) | CrewAI | `mindzeval.crewai_adapter` over `Crew` / `build_crew` |
 
 ## How every example works
 
-- The agent code stays as it is. The only MindzEval-specific code is a small adapter that turns MindzEval's question into the agent's input, and the agent's output into a result record.
-- `mindzeval.yaml` points MindzEval at the adapter and the database. The test cases are in `cases/`.
-- Run `mindzeval lint`, `mindzeval validate` and `mindzeval run` from the example's folder.
+- `agent.py` creates a small synthetic `films.db` SQLite database (`200` rows, no real data) and connects your agent to MindzEval in one line via `mindzeval.integrations` (generic `type: python` functions and `type: http` services continue to work the same way).
+- `mindzeval.yaml` points MindzEval at `agent:answer` and `sqlite:///films.db`.
+- `dataset.yaml` defines 7 cases (`9` turns): single-turn SQL, `LIMIT 50` truncation, multi-turn conversation history, clarify, decline, and a negative control.
 
 ## Before you start
 
-- Python 3.11 or newer.
-- Each example's `requirements.txt` installs [`mindzeval`](https://pypi.org/project/mindzeval/) from PyPI alongside the framework packages (`>=0.2.0,<0.3` for examples with `judge:` enabled in `mindzeval.yaml`).
-- The examples call a hosted model, so you need an API key for it. Save it once in `.env` or `.env.mindzeval` (auto-loaded in MindzEval `0.2.0+`, and `.env` / `.env.*` / `env.mindzeval` are in `.gitignore`) or export it in your shell. Never commit a key.
-- The example databases are small and made up. No real data is involved.
+- Python 3.11 or newer (`<3.14` for CrewAI).
+- Keep each example in its own `.venv` (`pip install -r requirements.txt`) so you only install the framework dependencies you need.
+- Each example's `requirements.txt` installs `mindzeval>=0.2.1,<0.3` from PyPI alongside the framework packages.
+- Save your LLM key once in `.env` or `.env.mindzeval` (gitignored alongside `.env.*`, `env.mindzeval`, `.venv/`, `films.db`, and `mindzeval-results/`) or export it in your shell. Never commit a key.
 
 ## License
 
