@@ -1,4 +1,4 @@
-mindzeval>=0.2.1,<0.3
+mindzeval>=0.3.0,<0.4
 
 langchain>=1.0,<2
 langchain-community>=0.4,<2

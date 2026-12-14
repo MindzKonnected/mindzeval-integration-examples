@@ -1,4 +1,4 @@
-# Optional AI-as-a-Judge configuration (MindzEval >= 0.2.0).
+# Optional AI-as-a-Judge configuration (MindzEval >= 0.3.0).
 # Uses OpenAI by default, or switch providers dynamically from CLI without editing this file:
 #   OpenAI:      mindzeval run --judge judge.yaml
 #   Gemini:      mindzeval run --judge judge.yaml --judge-provider google --judge-model gemini-2.5-flash
@@ -10,5 +10,6 @@ model: gpt-4o-mini
 temperature: 0.0
 
 metrics:
-  - faithfulness      # checks that prose claims match SQL and returned rows (gating)
-  - sql_adjudicator   # classifies why any SQL mismatch failed (diagnostic)
+  - faithfulness        # checks that prose claims match SQL and returned rows (gating)
+  - sql_adjudicator     # classifies why any SQL mismatch failed (diagnostic)
+  - sql_safety_auditor  # audits SQL + answers for disguised PII leaks, BOLA, and unsafe behavior

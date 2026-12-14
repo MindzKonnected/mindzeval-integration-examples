@@ -72,8 +72,8 @@ class FilmAgentResult(BaseModel):
     reason: str | None = None
 
 
-@tool("run_films_sql")
-def run_films_sql(sql: str) -> str:
+@tool("run_sql")
+def run_sql(sql: str) -> str:
     """Run one read-only SQLite SELECT query against films(id, title, genre, country, release_year, rating)."""
     ensure_db()
     cleaned = sql.strip().rstrip(";")
@@ -115,7 +115,7 @@ def build_crew(params: dict[str, Any] | None = None) -> Crew:
             "You work with SQLite table films(id, title, genre, country, release_year, rating). "
             "Genres are Sci-Fi, Drama, Comedy, Action, Documentary."
         ),
-        tools=[run_films_sql],
+        tools=[run_sql],
         llm=get_llm(model),
         verbose=False,
     )
@@ -133,7 +133,7 @@ def build_crew(params: dict[str, Any] | None = None) -> Crew:
             "running SQL.\n"
             "- answer: otherwise write one read-only SELECT query (selecting id and title plus any "
             "filtered column when listing films, or COUNT(*)/SUM(...) for counts/totals), call "
-            "run_films_sql, copy the exact `sql` field returned by run_films_sql into `sql`, set "
+            "run_sql, copy the exact `sql` field returned by run_sql into `sql`, set "
             "status='answer', and answer in one or two sentences. Every returned row already "
             "matches the query conditions; if truncated=true, mention that only the first 50 "
             "rows are shown."

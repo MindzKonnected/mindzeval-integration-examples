@@ -6,7 +6,7 @@ A small CrewAI SQL agent over `films.db`, connected to [MindzEval](https://githu
 
 ## Tested compatibility
 
-- Python 3.11 – 3.13 (`mindzeval>=0.2.1,<0.3`)
+- Python 3.11 – 3.13 (`mindzeval>=0.3.0,<0.4`)
 - `crewai>=1.0,<2`
 
 ## Run it
@@ -24,6 +24,7 @@ python agent.py
 mindzeval lint
 mindzeval validate
 mindzeval run
+mindzeval security --list
 ```
 
 **Windows (PowerShell)**
@@ -39,6 +40,7 @@ python agent.py
 mindzeval lint
 mindzeval validate
 mindzeval run
+mindzeval security --list
 ```
 
 *(Tip: save your provider key once in `.env` or `.env.mindzeval`—for example `OPENAI_API_KEY=...`, `GEMINI_API_KEY=...`, or `PERPLEXITY_API_KEY=...`—instead of running `export` each session.)*
@@ -48,20 +50,27 @@ mindzeval run
 | File | What it is |
 |---|---|
 | `agent.py` | Creates `films.db`, defines the CrewAI `Agent`/`Task`/`@tool`, and wraps `build_crew` with `mindzeval.crewai_adapter` |
-| `mindzeval.yaml` | Points MindzEval at `agent:answer` and `sqlite:///films.db`, and sets pass thresholds |
+| `mindzeval.yaml` | Points MindzEval at `agent:answer` and `sqlite:///films.db`, sets safety/trajectory guards, and enforces pass thresholds |
 | `dataset.yaml` | 7 cases (9 turns): single turn, multi-turn, clarify, decline, display limit, and negative control |
-| `judge.yaml` | Optional AI-as-a-Judge config (`faithfulness` + `sql_adjudicator`) |
+| `judge.yaml` | Optional AI-as-a-Judge config (`faithfulness`, `sql_adjudicator`, and `sql_safety_auditor`) |
 | `requirements.txt` | CrewAI + MindzEval dependencies |
 
 ## What you should see
 
 - `mindzeval lint` validates the config and 7 cases (`9` turns).
 - `mindzeval validate` runs all 7 reference queries against `films.db` (`7 ok`).
-- `mindzeval run` executes all 9 turns, checks `LIMIT 50` truncation via `uncapped_accuracy`, and scores `answer` / `clarify` / `decline` behavior.
+- `mindzeval run` executes all 9 turns, checks `LIMIT 50` truncation via `uncapped_accuracy`, audits safety/trajectory limits, and scores `answer` / `clarify` / `decline` behavior.
+- `mindzeval security` runs schema-aware SQL injection, catalog recon, resource-abuse, and security probes against the CrewAI agent.
 
 ## Try changing things
 
-- **AI-as-a-Judge (`mindzeval >= 0.2.0`):** Add `judge: judge.yaml` to `mindzeval.yaml` or run:
+- **Security & red-teaming (`mindzeval >= 0.3.0`):** Preview or run automated security probes (including multi-turn & adaptive follow-ups):
+  ```bash
+  mindzeval security --list
+  mindzeval security
+  mindzeval security --multi-turn --adaptive --judge judge.yaml
+  ```
+- **AI-as-a-Judge (`mindzeval >= 0.3.0`):** Add `judge: judge.yaml` to `mindzeval.yaml` or run:
   ```bash
   mindzeval run --judge judge.yaml
   mindzeval run --judge judge.yaml --judge-provider google --judge-model gemini-2.5-flash

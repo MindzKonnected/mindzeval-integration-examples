@@ -1,4 +1,4 @@
-# Optional AI-as-a-Judge configuration (MindzEval >= 0.2.0).
+# Optional AI-as-a-Judge configuration (MindzEval >= 0.3.0).
 # Run with: mindzeval run --judge judge.yaml
 # Switch providers dynamically:
 #   mindzeval run --judge judge.yaml --judge-provider google --judge-model gemini-2.5-flash
@@ -11,3 +11,4 @@ temperature: 0.0
 metrics:
   - faithfulness
   - sql_adjudicator
+  - sql_safety_auditor
