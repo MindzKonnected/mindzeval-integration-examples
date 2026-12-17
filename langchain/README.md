@@ -6,7 +6,7 @@ A small LangChain `create_sql_agent` (`SQLDatabaseToolkit`) agent over a 200-row
 
 ## Tested compatibility
 
-- Python 3.11 – 3.13 (`mindzeval>=0.3.0,<0.4`)
+- Python 3.11 – 3.13 (`mindzeval>=0.4.0,<0.5`)
 - `langchain>=1.0,<2`, `langchain-community>=0.4,<2`, `langchain-openai>=1.0,<2`, `langchain-core>=1.0,<2`
 
 ## Run it

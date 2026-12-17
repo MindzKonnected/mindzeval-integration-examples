@@ -6,7 +6,7 @@ A small CrewAI SQL agent over `films.db`, connected to [MindzEval](https://githu
 
 ## Tested compatibility
 
-- Python 3.11 – 3.13 (`mindzeval>=0.3.0,<0.4`)
+- Python 3.11 – 3.13 (`mindzeval>=0.4.0,<0.5`)
 - `crewai>=1.0,<2`
 
 ## Run it

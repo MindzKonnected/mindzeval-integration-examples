@@ -6,7 +6,7 @@ A small LlamaIndex `Workflow` SQL agent over `films.db`, connected to [MindzEval
 
 ## Tested compatibility
 
-- Python 3.11 – 3.13 (`mindzeval>=0.3.0,<0.4`)
+- Python 3.11 – 3.13 (`mindzeval>=0.4.0,<0.5`)
 - `llama-index-core>=0.12,<1`, `llama-index-llms-openai>=0.3,<1`
 
 ## Run it

@@ -6,7 +6,7 @@ A small LangGraph SQL agent over `films.db`, connected to [MindzEval](https://gi
 
 ## Tested compatibility
 
-- Python 3.11 – 3.13 (`mindzeval>=0.3.0,<0.4`)
+- Python 3.11 – 3.13 (`mindzeval>=0.4.0,<0.5`)
 - `langgraph>=1.2,<2`, `langchain-core>=1.0,<2`, `langchain-openai>=1.0,<2`
 
 ## Run it
